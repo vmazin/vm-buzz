@@ -95,22 +95,37 @@ fn current_working_directory() -> Result<String> {
     Ok(cwd.to_string_lossy().into_owned())
 }
 
-fn models_working_directory_from(configured: Option<std::ffi::OsString>) -> Result<String> {
+fn configured_working_directory(
+    configured: Option<std::ffi::OsString>,
+    variable: &str,
+) -> Result<String> {
     let Some(cwd) = configured.filter(|value| !value.is_empty()) else {
         return current_working_directory();
     };
     let cwd = cwd
         .into_string()
-        .map_err(|_| anyhow::anyhow!("BUZZ_ACP_MODELS_CWD must be valid UTF-8"))?;
+        .map_err(|_| anyhow::anyhow!("{variable} must be valid UTF-8"))?;
     ensure!(
         cwd.starts_with('/') || std::path::Path::new(&cwd).is_absolute(),
-        "BUZZ_ACP_MODELS_CWD must be an absolute path"
+        "{variable} must be an absolute path"
     );
     Ok(cwd)
 }
 
+fn models_working_directory_from(configured: Option<std::ffi::OsString>) -> Result<String> {
+    configured_working_directory(configured, "BUZZ_ACP_MODELS_CWD")
+}
+
 fn models_working_directory() -> Result<String> {
     models_working_directory_from(std::env::var_os("BUZZ_ACP_MODELS_CWD"))
+}
+
+fn session_working_directory_from(configured: Option<std::ffi::OsString>) -> Result<String> {
+    configured_working_directory(configured, "BUZZ_ACP_SESSION_CWD")
+}
+
+pub(crate) fn session_working_directory() -> Result<String> {
+    session_working_directory_from(std::env::var_os("BUZZ_ACP_SESSION_CWD"))
 }
 
 fn models_timeout_from(configured: Option<std::ffi::OsString>) -> Result<Duration> {
@@ -6483,12 +6498,12 @@ async fn run_models(args: ModelsArgs) -> Result<()> {
 }
 
 #[cfg(test)]
-mod models_working_directory_tests {
+mod working_directory_tests {
     use std::time::Duration;
 
     use super::{
-        models_timeout_from, models_working_directory_from, MAX_MODELS_TIMEOUT_SECONDS,
-        MODELS_TIMEOUT,
+        models_timeout_from, models_working_directory_from, session_working_directory_from,
+        MAX_MODELS_TIMEOUT_SECONDS, MODELS_TIMEOUT,
     };
 
     #[test]
@@ -6503,6 +6518,15 @@ mod models_working_directory_tests {
     #[test]
     fn rejects_relative_working_directory() {
         assert!(models_working_directory_from(Some("tmp".into())).is_err());
+    }
+
+    #[test]
+    fn accepts_remote_session_working_directory() {
+        assert_eq!(
+            session_working_directory_from(Some("/tmp".into()))
+                .expect("remote session working directory should be accepted"),
+            "/tmp"
+        );
     }
 
     #[test]

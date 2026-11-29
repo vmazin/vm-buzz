@@ -27,7 +27,9 @@ fn preset_definition_env(def: &PresetHarness) -> BTreeMap<String, String> {
     if def.id == "hermes" {
         [
             ("BUZZ_ACP_PUBLISH_OUTPUT".to_string(), "true".to_string()),
+            ("BUZZ_ACP_NO_BASE_PROMPT".to_string(), "true".to_string()),
             ("BUZZ_ACP_MODELS_CWD".to_string(), "/tmp".to_string()),
+            ("BUZZ_ACP_SESSION_CWD".to_string(), "/tmp".to_string()),
             (
                 "BUZZ_ACP_MODELS_TIMEOUT_SECONDS".to_string(),
                 "30".to_string(),
@@ -508,6 +510,13 @@ mod tests {
         assert_eq!(
             entry
                 .definition_env
+                .get("BUZZ_ACP_NO_BASE_PROMPT")
+                .map(String::as_str),
+            Some("true")
+        );
+        assert_eq!(
+            entry
+                .definition_env
                 .get("BUZZ_ACP_MODELS_CWD")
                 .map(String::as_str),
             Some("/tmp")
@@ -519,6 +528,13 @@ mod tests {
                 .map(String::as_str),
             Some("30")
         );
+        assert_eq!(
+            entry
+                .definition_env
+                .get("BUZZ_ACP_SESSION_CWD")
+                .map(String::as_str),
+            Some("/tmp")
+        );
 
         warm_harness_registry_from_dir(None);
         let spawn_definition = lookup_loaded_harness_by_id("hermes")
@@ -527,6 +543,13 @@ mod tests {
             spawn_definition
                 .env
                 .get("BUZZ_ACP_PUBLISH_OUTPUT")
+                .map(String::as_str),
+            Some("true")
+        );
+        assert_eq!(
+            spawn_definition
+                .env
+                .get("BUZZ_ACP_NO_BASE_PROMPT")
                 .map(String::as_str),
             Some("true")
         );
@@ -543,6 +566,13 @@ mod tests {
                 .get("BUZZ_ACP_MODELS_TIMEOUT_SECONDS")
                 .map(String::as_str),
             Some("30")
+        );
+        assert_eq!(
+            spawn_definition
+                .env
+                .get("BUZZ_ACP_SESSION_CWD")
+                .map(String::as_str),
+            Some("/tmp")
         );
 
         let devin = PRESET_HARNESSES

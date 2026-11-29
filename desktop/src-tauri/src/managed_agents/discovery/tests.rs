@@ -121,6 +121,19 @@ fn explicit_path_resolution_ignores_non_executable_files() {
 }
 
 #[test]
+fn command_search_prefers_packaged_sidecars_over_build_tree_outputs() {
+    let workspace = PathBuf::from("/workspace");
+    let current = workspace.join("desktop");
+    let executable = PathBuf::from("/installed/Buzz");
+
+    let dirs = super::command_search_dirs_from(&workspace, Some(&current), Some(&executable));
+
+    assert_eq!(dirs.first(), Some(&executable));
+    assert!(dirs.contains(&workspace.join("target/release")));
+    assert!(dirs.contains(&current.join("target/release")));
+}
+
+#[test]
 fn classifies_available_when_adapter_found() {
     let (status, cmd, path) = classify_runtime(
         Some(("goose", PathBuf::from("/usr/local/bin/goose"))),

@@ -16,3 +16,6 @@ The bridge starts commands in the WSL user's home directory, adds `/snap/bin` to
 The Desktop preset sets `BUZZ_ACP_MODELS_CWD=/tmp` for short-lived model discovery sessions, because
 the Desktop's Windows working directory does not exist inside the Hermes Linux container. It also
 sets a bounded 30-second model-discovery timeout to cover WSL, kubectl, and Hermes catalog startup.
+Normal Hermes ACP sessions use the same remote-safe directory through `BUZZ_ACP_SESSION_CWD=/tmp`.
+The preset also disables the generic Buzz CLI base prompt: cluster Hermes has no Buzz credential or
+CLI, and `buzz-acp` publishes the returned ACP text through its existing signed relay connection.

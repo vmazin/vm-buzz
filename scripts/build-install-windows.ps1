@@ -215,7 +215,7 @@ call "$($Corepack.Source)" pnpm %*
 
         Write-Output "installed_dir=$InstallDir"
         if ($Launch) {
-            Start-Process (Join-Path $InstallDir "buzz-desktop.exe")
+            Start-Process -FilePath (Join-Path $InstallDir "buzz-desktop.exe") -WorkingDirectory $InstallDir
             Write-Output "launched=true"
         }
     } elseif ($Launch) {

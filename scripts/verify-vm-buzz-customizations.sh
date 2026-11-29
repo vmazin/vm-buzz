@@ -49,6 +49,10 @@ require_text "integrations/hermes-acp-cluster-bridge/src/main.rs" \
   'KUBECONFIG={}' "Hermes local kubeconfig pin"
 require_text "desktop/src-tauri/src/managed_agents/discovery/presets.rs" \
   'BUZZ_ACP_PUBLISH_OUTPUT' "Hermes ACP output publication"
+require_text "desktop/src-tauri/src/managed_agents/discovery/presets.rs" \
+  'BUZZ_ACP_NO_BASE_PROMPT' "Hermes ACP-only reply prompt"
+require_text "desktop/src-tauri/src/managed_agents/discovery/presets.rs" \
+  'BUZZ_ACP_SESSION_CWD' "Hermes remote session working directory"
 require_text "crates/buzz-acp/src/pool.rs" \
   'published ACP output reply' "ACP output relay handoff"
 
