@@ -32,6 +32,7 @@ jobs:
         with:
           ref: ${{ env.CUSTOMIZATION_BRANCH }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Configure upstream
         run: |
@@ -57,11 +58,12 @@ jobs:
       - name: Update customization branch
         env:
           PREVIOUS_SHA: ${{ steps.before.outputs.sha }}
+          GH_TOKEN: ${{ secrets.VM_BUZZ_SYNC_TOKEN || github.token }}
         run: |
           if [[ "$(git rev-parse HEAD)" == "$PREVIOUS_SHA" ]]; then
             echo "Customization branch is already current"
             exit 0
           fi
-          git push \
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push \
             --force-with-lease="refs/heads/${CUSTOMIZATION_BRANCH}:${PREVIOUS_SHA}" \
             origin "HEAD:refs/heads/${CUSTOMIZATION_BRANCH}"

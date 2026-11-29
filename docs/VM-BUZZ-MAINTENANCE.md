@@ -32,6 +32,14 @@ The update helper requires a clean customization branch and rebases its commits 
 stable `desktop-v*` tag. Resolve conflicts by behavior and rerun
 `scripts/verify-vm-buzz-customizations.sh`.
 
+The [scheduled sync](../.github/workflows/sync-vm-buzz-upstream.yml) rebases and
+verifies the branch, then publishes it; it does not build Desktop. To publish
+upstream changes to `.github/workflows/`, set the `VM_BUZZ_SYNC_TOKEN` Actions
+secret to a fine-grained PAT scoped to `vmazin/vm-buzz` with **Contents** and
+**Workflows** read/write permissions. Without that secret, the default token
+can publish ordinary changes but GitHub rejects workflow updates. A push made
+with the PAT can trigger matching push workflows.
+
 ## Build
 
 ```bash
